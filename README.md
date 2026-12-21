@@ -1,36 +1,65 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# LearnHarness Web
 
-## Getting Started
+An adaptive AI learning harness built as a full-stack Next.js web application — inspired by the pedagogical concepts of [amosblomqvist/learnharness](https://github.com/amosblomqvist/learnharness).
 
-First, run the development server:
+Instead of dumping long explanations, LearnHarness Web treats understanding as a structured graph of self-evident propositions:
+
+1. **Measure (Probe)** — Diagnostic probes pinpoint where your current understanding ends and clarify your concrete goal.
+2. **Plan (Minimal Dependency DAG)** — Constructs the shortest dependency path from propositions you already hold to your goal, displayed as an interactive DAG.
+3. **Teach (One Reasoning Step at a Time)** — Crisp prose with LaTeX math, callouts, and calibrated Prediction / Check / Recall cards featuring a **0–100% Confidence Slider** and **Your Thinking** think-out-loud reflection.
+4. **Practice (Active Transfer)** — Poses varied problems without naming the technique upfront, offers progressive hints, evaluates attempts against your reasoning, and reveals a committed reference solution upon conclusion.
+5. **Side Questions** — Highlight any passage or click the step margin icon to open a docked or floating clarification thread anchored to that step without interrupting active checks.
+6. **Persistent Knowledge Graph** — Extracts objective propositions and jointly-entailing reasoning chains from teaching sessions or imported Markdown notes into an interactive pan/zoom constellation and Chains browser. Launch targeted Practice sessions directly from selected graph nodes.
+7. **Inspectable & Editable Prompts** — Every agent prompt segment (`base`, `prober`, `planner`, `teacher`, `practice`, `side_helper`, `extractor`) can be viewed, overridden, and reset inside Settings.
+
+---
+
+## Quick Start
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Interactive Demo Mode (Zero API Key Required)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Out of the box, LearnHarness Web runs in **Interactive Demo Mode** with:
+- A seeded Knowledge Graph across *Gradient Descent*, *Bayesian Inference*, and *Transformers & Attention*
+- A live mid-lesson Teaching session on *Gradient Descent* (with LaTeX, Plan DAG, Prediction card, and Side Questions)
+- An active Practice session on *Bayesian Updating*
+- Interactive Demo Tracks for *Transformers & Self-Attention* and any custom topic you type
 
-## Learn More
+### Connecting a Live LLM Provider
 
-To learn more about Next.js, take a look at the following resources:
+Open **Settings → Models & Providers** in the UI, or copy `.env.example` to `.env.local` and set one of:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- `OPENAI_API_KEY` (OpenAI)
+- `ANTHROPIC_API_KEY` (Anthropic)
+- `GEMINI_API_KEY` (Google Gemini)
+- `CUSTOM_LLM_BASE_URL` + optional `CUSTOM_LLM_API_KEY` (Ollama, vLLM, OpenRouter, LM Studio, DeepSeek)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+All sessions, knowledge graph records, and settings persist atomically as plain JSON files under `./data/` (gitignored; override via `LEARNHARNESS_DATA_DIR`).
 
-## Deploy on Vercel
+---
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Scripts
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npm run dev        # Start Next.js dev server
+npm run build      # Production build
+npm run typecheck  # TypeScript strict check
+npm run lint       # ESLint check
+npm test           # Run core domain & graph unit tests
+```
+
+## Architecture
+
+- `src/app/` — Next.js App Router pages, Editorial Vanilla CSS design system (`Editorial Dark` + `Warm Paper`), and REST API routes under `src/app/api/`
+- `src/components/` — `WorkspaceShell`, `QuestionCard`, `PracticeCard`, `PlanDagView`, `SideQuestionPanel`, `KnowledgeGraphView`, `MarkdownMath`, `SettingsModal`
+- `src/lib/` — Domain types, inspectable prompt composition, deterministic Knowledge Graph merge/dedup/deletion engine, atomic disk persistence, Demo Mode runtime, and multi-provider server-side LLM proxy
+
+## Inspiration
+
+Pedagogical design concepts — probing held boundaries, minimal dependency plans, single-step teaching with confidence & think-out-loud reflection, active practice with committed solutions, step-anchored side questions, and proposition/chain knowledge graphs — are inspired by [LearnHarness](https://github.com/amosblomqvist/learnharness). This repository is an original, clean-room web-first implementation.
